@@ -1,0 +1,427 @@
+{
+  "version": "2.0.0",
+  "entries": [
+    {
+      "id": "genesis",
+      "name": "genesis",
+      "version": "2.0.0",
+      "category": "genesis",
+      "description": "genesis engine (pipeline stage)",
+      "inputs": [
+        "world-state"
+      ],
+      "outputs": [
+        "world-state",
+        "bus-event"
+      ],
+      "dependencies": [],
+      "conflicts": [],
+      "parameters": {
+        "initialEnergyDensity": 1,
+        "matterDistribution": 0.6
+      },
+      "constraints": [
+        "state sections clamped by arbitration",
+        "no direct camera/time writes outside owner"
+      ],
+      "updateRate": 1,
+      "performanceCost": 1,
+      "enabled": true,
+      "testCases": [
+        "seed-reproducibility"
+      ]
+    },
+    {
+      "id": "physics",
+      "name": "physics",
+      "version": "2.0.0",
+      "category": "physics",
+      "description": "physics engine (pipeline stage)",
+      "inputs": [
+        "world-state"
+      ],
+      "outputs": [
+        "world-state",
+        "bus-event"
+      ],
+      "dependencies": [
+        "genesis"
+      ],
+      "conflicts": [],
+      "parameters": {
+        "gravity": 1,
+        "softeningEps": 0.35
+      },
+      "constraints": [
+        "state sections clamped by arbitration",
+        "no direct camera/time writes outside owner"
+      ],
+      "updateRate": 1,
+      "performanceCost": 3,
+      "enabled": true,
+      "testCases": [
+        "energy-formula-finite"
+      ]
+    },
+    {
+      "id": "energy",
+      "name": "energy",
+      "version": "2.0.0",
+      "category": "energy",
+      "description": "energy engine (pipeline stage)",
+      "inputs": [
+        "world-state"
+      ],
+      "outputs": [
+        "world-state",
+        "bus-event"
+      ],
+      "dependencies": [
+        "physics"
+      ],
+      "conflicts": [],
+      "parameters": {
+        "energyDecay": 0.02
+      },
+      "constraints": [
+        "state sections clamped by arbitration",
+        "no direct camera/time writes outside owner"
+      ],
+      "updateRate": 1,
+      "performanceCost": 2,
+      "enabled": true,
+      "testCases": [
+        "energy-transfer-formula",
+        "overload-causal-chain"
+      ]
+    },
+    {
+      "id": "causality",
+      "name": "causality",
+      "version": "2.0.0",
+      "category": "causality",
+      "description": "causality engine (pipeline stage)",
+      "inputs": [
+        "world-state"
+      ],
+      "outputs": [
+        "world-state",
+        "bus-event"
+      ],
+      "dependencies": [
+        "energy"
+      ],
+      "conflicts": [],
+      "parameters": {
+        "maxDepth": 6,
+        "maxFeedbackRounds": 2
+      },
+      "constraints": [
+        "state sections clamped by arbitration",
+        "no direct camera/time writes outside owner"
+      ],
+      "updateRate": 1,
+      "performanceCost": 2,
+      "enabled": true,
+      "testCases": [
+        "causal-propagation",
+        "depth-cap",
+        "cycle-guard",
+        "dedup"
+      ]
+    },
+    {
+      "id": "temporal",
+      "name": "temporal",
+      "version": "2.0.0",
+      "category": "temporal",
+      "description": "temporal engine (pipeline stage)",
+      "inputs": [
+        "world-state"
+      ],
+      "outputs": [
+        "world-state",
+        "bus-event"
+      ],
+      "dependencies": [],
+      "conflicts": [],
+      "parameters": {
+        "timeStability": 0.9
+      },
+      "constraints": [
+        "state sections clamped by arbitration",
+        "no direct camera/time writes outside owner"
+      ],
+      "updateRate": 1,
+      "performanceCost": 1,
+      "enabled": true,
+      "testCases": [
+        "time-pause-scale"
+      ]
+    },
+    {
+      "id": "life",
+      "name": "life",
+      "version": "2.0.0",
+      "category": "life",
+      "description": "life engine (pipeline stage)",
+      "inputs": [
+        "world-state"
+      ],
+      "outputs": [
+        "world-state",
+        "bus-event"
+      ],
+      "dependencies": [
+        "energy"
+      ],
+      "conflicts": [],
+      "parameters": {
+        "mutationRate": 0.12,
+        "energyNeed": 0.05
+      },
+      "constraints": [
+        "state sections clamped by arbitration",
+        "no direct camera/time writes outside owner"
+      ],
+      "updateRate": 1,
+      "performanceCost": 3,
+      "enabled": true,
+      "testCases": [
+        "registry-toggle-life-metric"
+      ]
+    },
+    {
+      "id": "character",
+      "name": "character",
+      "version": "2.0.0",
+      "category": "character",
+      "description": "character engine (pipeline stage)",
+      "inputs": [
+        "world-state"
+      ],
+      "outputs": [
+        "world-state",
+        "bus-event"
+      ],
+      "dependencies": [
+        "life"
+      ],
+      "conflicts": [],
+      "parameters": {
+        "interventionAbility": 0.7
+      },
+      "constraints": [
+        "state sections clamped by arbitration",
+        "no direct camera/time writes outside owner"
+      ],
+      "updateRate": 1,
+      "performanceCost": 1,
+      "enabled": true,
+      "testCases": [
+        "decision-changes-state"
+      ]
+    },
+    {
+      "id": "emotion",
+      "name": "emotion",
+      "version": "2.0.0",
+      "category": "emotion",
+      "description": "emotion engine (pipeline stage)",
+      "inputs": [
+        "world-state"
+      ],
+      "outputs": [
+        "world-state",
+        "bus-event"
+      ],
+      "dependencies": [
+        "character"
+      ],
+      "conflicts": [],
+      "parameters": {},
+      "constraints": [
+        "state sections clamped by arbitration",
+        "no direct camera/time writes outside owner"
+      ],
+      "updateRate": 1,
+      "performanceCost": 1,
+      "enabled": true,
+      "testCases": [
+        "emotion-inertia-no-jump"
+      ]
+    },
+    {
+      "id": "narrative",
+      "name": "narrative",
+      "version": "2.0.0",
+      "category": "narrative",
+      "description": "narrative engine (pipeline stage)",
+      "inputs": [
+        "world-state"
+      ],
+      "outputs": [
+        "world-state",
+        "bus-event"
+      ],
+      "dependencies": [
+        "causality",
+        "life"
+      ],
+      "conflicts": [],
+      "parameters": {
+        "minActDuration": 6,
+        "actTimeout": 120
+      },
+      "constraints": [
+        "state sections clamped by arbitration",
+        "no direct camera/time writes outside owner"
+      ],
+      "updateRate": 1,
+      "performanceCost": 1,
+      "enabled": true,
+      "testCases": [
+        "ending-from-history"
+      ]
+    },
+    {
+      "id": "director",
+      "name": "director",
+      "version": "2.0.0",
+      "category": "director",
+      "description": "director engine (pipeline stage)",
+      "inputs": [
+        "world-state"
+      ],
+      "outputs": [
+        "world-state",
+        "bus-event"
+      ],
+      "dependencies": [
+        "narrative",
+        "emotion"
+      ],
+      "conflicts": [],
+      "parameters": {},
+      "constraints": [
+        "state sections clamped by arbitration",
+        "no direct camera/time writes outside owner"
+      ],
+      "updateRate": 1,
+      "performanceCost": 2,
+      "enabled": true,
+      "testCases": [
+        "integration-event-character-shot"
+      ]
+    },
+    {
+      "id": "arbitration",
+      "name": "arbitration",
+      "version": "2.0.0",
+      "category": "arbitration",
+      "description": "arbitration engine (pipeline stage)",
+      "inputs": [
+        "world-state"
+      ],
+      "outputs": [
+        "world-state",
+        "bus-event"
+      ],
+      "dependencies": [],
+      "conflicts": [],
+      "parameters": {},
+      "constraints": [
+        "state sections clamped by arbitration",
+        "no direct camera/time writes outside owner"
+      ],
+      "updateRate": 1,
+      "performanceCost": 1,
+      "enabled": true,
+      "testCases": []
+    }
+  ],
+  "combinations": [
+    {
+      "id": "A",
+      "name": "FBM + domain warping + energy field + cinematic lighting",
+      "engineIds": [
+        "energy",
+        "director",
+        "arbitration"
+      ],
+      "description": "Energy field feeding director lighting/shot scoring under arbitration consistency.",
+      "observableOutput": "totalReserve balance shifts preferred shot class and stability clamping holds.",
+      "tunableParams": [
+        "energyDecay",
+        "gravity",
+        "spatialStability"
+      ],
+      "testCase": "registry-toggle-life-metric"
+    },
+    {
+      "id": "B",
+      "name": "Causal graph + event propagation + temporal delay + narrative",
+      "engineIds": [
+        "causality",
+        "narrative",
+        "temporal"
+      ],
+      "description": "Directed causal graph with delayed propagation driving act progression.",
+      "observableOutput": "occurred causal events advance narrative key events; depth cap respected.",
+      "tunableParams": [
+        "maxPropagationDepth",
+        "causalPropagationSpeed",
+        "maxFeedbackRounds"
+      ],
+      "testCase": "causal-propagation"
+    },
+    {
+      "id": "C",
+      "name": "Reaction diffusion + boids + energy consumption + evolutionary selection",
+      "engineIds": [
+        "life",
+        "energy",
+        "character"
+      ],
+      "description": "Boid flocks and mutation-based selection consuming the shared energy field.",
+      "observableOutput": "life count and network size respond to reserve level and mutation rate.",
+      "tunableParams": [
+        "lifeMutationRate",
+        "lifeEnergyNeed",
+        "cooperationBias"
+      ],
+      "testCase": "registry-toggle-life-metric"
+    },
+    {
+      "id": "D",
+      "name": "Emotion vector + shot scoring + camera spline + audio modulation",
+      "engineIds": [
+        "emotion",
+        "director",
+        "character"
+      ],
+      "description": "Eight-dim emotion drives director shot choice; character state feeds audio-relevant tension.",
+      "observableOutput": "emotion targets move with inertia; preferred shot class tracks emotional fit.",
+      "tunableParams": [
+        "interventionAbility"
+      ],
+      "testCase": "emotion-inertia-no-jump"
+    },
+    {
+      "id": "E",
+      "name": "World memory + snapshot + decision branching + counterfactual simulation",
+      "engineIds": [
+        "arbitration",
+        "causality",
+        "narrative"
+      ],
+      "description": "Snapshot/restore preserves RNG and clock; branched timelines compare on real metrics.",
+      "observableOutput": "restored snapshot reproduces next steps; timeline deltas use simulated values.",
+      "tunableParams": [
+        "graphDensity",
+        "causalPropagationSpeed"
+      ],
+      "testCase": "snapshot-restore-roundtrip"
+    }
+  ]
+}

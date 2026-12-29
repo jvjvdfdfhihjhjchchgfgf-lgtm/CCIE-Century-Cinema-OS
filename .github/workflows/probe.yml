@@ -1,0 +1,41 @@
+name: Probe Runner Specs
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe runner specs
+        run: |
+          echo "===== CPU ====="
+          nproc
+          lscpu | grep -E "Model name|^CPU\(s\)|Thread|Core|Socket" || true
+          echo "===== MEMORY ====="
+          free -h
+          head -3 /proc/meminfo
+          echo "===== DISK ====="
+          df -h / /dev/shm 2>/dev/null || df -h /
+          echo "===== OS ====="
+          uname -a
+          cat /etc/os-release
+          echo "===== RUNNER ====="
+          echo "RUNNER_NAME=$RUNNER_NAME RUNNER_OS=$RUNNER_OS RUNNER_ARCH=$RUNNER_ARCH"
+          echo "IMAGE_OS=$ImageOS"
+          echo "===== TOOLCHAIN ====="
+          node --version 2>/dev/null || true
+          java -version 2>&1 | head -2 || true
+          python3 --version || true
+          gcc --version | head -1 || true
+          echo "===== QUICK BENCH ====="
+          python3 -c "
+import time
+t=time.time(); s=sum(i*i for i in range(5_000_000)); print('python 5M loop:', round(time.time()-t,2), 's')
+"
+          echo "===== DISK SPEED (dd) ====="
+          dd if=/dev/zero of=/tmp/ddtest bs=1M count=512 conv=fdatasync 2>&1 | tail -1 || true
+          rm -f /tmp/ddtest

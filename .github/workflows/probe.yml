@@ -32,10 +32,7 @@ jobs:
           python3 --version || true
           gcc --version | head -1 || true
           echo "===== QUICK BENCH ====="
-          python3 -c "
-import time
-t=time.time(); s=sum(i*i for i in range(5_000_000)); print('python 5M loop:', round(time.time()-t,2), 's')
-"
+          python3 -c "import time; t=time.time(); s=sum(i*i for i in range(5_000_000)); print('python 5M loop:', round(time.time()-t,2), 's')"
           echo "===== DISK SPEED (dd) ====="
           dd if=/dev/zero of=/tmp/ddtest bs=1M count=512 conv=fdatasync 2>&1 | tail -1 || true
           rm -f /tmp/ddtest

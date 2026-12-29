@@ -1,7 +1,0 @@
-<?xml version='1.0' encoding='utf-8'?>
-<resources>
-    <string name="app_name">CCIE 因果电影实验室</string>
-    <string name="title_activity_main">CCIE 因果电影实验室</string>
-    <string name="package_name">com.ccie.cinema</string>
-    <string name="custom_url_scheme">com.ccie.cinema</string>
-</resources>
